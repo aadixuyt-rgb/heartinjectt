@@ -54,6 +54,19 @@ public final class Config {
         public float speed = 1.0f;            // szybkość zmiany kolorów
         public int range = 64;
         public boolean players = true, hostile = true, passive = true, items = false, others = false;
+
+        // odczyt liczby serc z wybranego obszaru ekranu
+        public boolean heartReaderEnabled = false;
+        /** true, jeśli liczba w wybranym obszarze jest w punktach zdrowia; false = serca. */
+        public boolean heartReaderInputPoints = false;
+        /** Obszar zapisany jako proporcje ekranu, niezależne od rozdzielczości. */
+        public float heartReaderX = 0.0f;
+        public float heartReaderY = 0.0f;
+        public float heartReaderWidth = 0.0f;
+        public float heartReaderHeight = 0.0f;
+        /** Wartość zapasowa, gdy nie ma jeszcze odczytu i nie wskazano gracza. */
+        public float heartReaderMaxHearts = 10.0f;
+
         // muzyka
         public boolean music = true;
         /** Pokazuje nazwę aktualnie odtwarzanego utworu u góry ekranu. */
@@ -97,8 +110,7 @@ public final class Config {
                 JsonObject saved = JsonParser.parseString(Files.readString(p)).getAsJsonObject();
                 Data r = GSON.fromJson(saved, Data.class);
                 if (r != null) {
-                    // Starsze pliki config nie mają nowych opcji. Gson ustawia wtedy boolean na false,
-                    // więc jawnie przywracamy ich wartości domyślne tylko dla brakujących pól.
+                    // Starsze pliki config nie mają nowych opcji.
                     if (!saved.has("backtrack")) r.backtrack = false;
                     if (!saved.has("stormClouds")) r.stormClouds = true;
                     if (!saved.has("stormLightning")) r.stormLightning = true;
@@ -106,6 +118,13 @@ public final class Config {
                     if (!saved.has("musicLights")) r.musicLights = true;
                     if (!saved.has("snowEnabled")) r.snowEnabled = false;
                     if (!saved.has("snowIntensity")) r.snowIntensity = 2;
+                    if (!saved.has("heartReaderEnabled")) r.heartReaderEnabled = false;
+                    if (!saved.has("heartReaderInputPoints")) r.heartReaderInputPoints = false;
+                    if (!saved.has("heartReaderX")) r.heartReaderX = 0.0f;
+                    if (!saved.has("heartReaderY")) r.heartReaderY = 0.0f;
+                    if (!saved.has("heartReaderWidth")) r.heartReaderWidth = 0.0f;
+                    if (!saved.has("heartReaderHeight")) r.heartReaderHeight = 0.0f;
+                    if (!saved.has("heartReaderMaxHearts")) r.heartReaderMaxHearts = 10.0f;
                     d = r;
                 }
             }
@@ -129,6 +148,18 @@ public final class Config {
         d.songHudScale = Math.max(0.45f, Math.min(3.0f, d.songHudScale));
         if (!Float.isFinite(d.titleScrollSpeed)) d.titleScrollSpeed = 22.0f;
         d.titleScrollSpeed = Math.max(6.0f, Math.min(60.0f, d.titleScrollSpeed));
+
+        if (!Float.isFinite(d.heartReaderX)) d.heartReaderX = 0.0f;
+        if (!Float.isFinite(d.heartReaderY)) d.heartReaderY = 0.0f;
+        if (!Float.isFinite(d.heartReaderWidth)) d.heartReaderWidth = 0.0f;
+        if (!Float.isFinite(d.heartReaderHeight)) d.heartReaderHeight = 0.0f;
+        d.heartReaderX = Math.max(0.0f, Math.min(1.0f, d.heartReaderX));
+        d.heartReaderY = Math.max(0.0f, Math.min(1.0f, d.heartReaderY));
+        d.heartReaderWidth = Math.max(0.0f, Math.min(1.0f - d.heartReaderX, d.heartReaderWidth));
+        d.heartReaderHeight = Math.max(0.0f, Math.min(1.0f - d.heartReaderY, d.heartReaderHeight));
+        if (!Float.isFinite(d.heartReaderMaxHearts)) d.heartReaderMaxHearts = 10.0f;
+        d.heartReaderMaxHearts = Math.max(1.0f, Math.min(40.0f, d.heartReaderMaxHearts));
+
         if (d.fixedColor == 0) randomizeColor();
         save();
     }
